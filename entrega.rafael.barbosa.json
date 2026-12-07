@@ -1,0 +1,24 @@
+{
+  "disciplina": "gdbd",
+  "integrantes": [
+    { "matricula": "2025439", "nome": "Rafael Barbosa Figueiroa" }
+  ],
+  "clube": "Wolverhampton Wanderers FC",
+  "respostas": {
+    "jogos": 38,
+    "pontos": 42,
+    "saldo_gols": -15,
+    "pontos_casa": 21,
+    "pontos_fora": 21,
+    "maior_vitoria_saldo": 3,
+    "melhor_mes": "2025-04",
+    "maior_sequencia_invicta": 7
+  },
+  "athena_query_ids": [
+    "69534fb1-3640-4d62-b756-52a82513db0d",
+    "56270524-1272-4ac0-bd47-da24bb8f5c3c",
+    "667c03da-3910-459e-b664-c15d0f6d4ff2"
+  ],
+  "bytes_csv": 27321,
+  "bytes_parquet_particionado": 74
+}
