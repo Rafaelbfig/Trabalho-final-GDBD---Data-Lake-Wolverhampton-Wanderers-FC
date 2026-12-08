@@ -1,6 +1,7 @@
 # Trabalho final GDBD — Data Lake do meu clube
 
-**Integrante:** Rafael Barbosa Figueiroa (2025439)
+**Integrante:** Rafael Barbosa Figueiroa 
+**ID do time de acordo com a minha matrícula César:**(2025439)
 **Clube:** Wolverhampton Wanderers FC (Premier League 2024/25)
 **Bucket:** `s3://trabalhofinal-rafaelbfigueiroa/` — região `us-east-1`
 
@@ -30,7 +31,7 @@ A transformação de Raw para Clean e de Clean para Curated foi feita com **CTAS
 
 ## Decisões
 
-**CTAS no Athena em vez de Glue Job.** O dado é muito pequeno (380 linhas) e as transformações são simples: converter tipos, renomear colunas, filtrar e juntar mandante com visitante. Tudo isso é SQL. Um Glue Job (Spark) é pensado para volumes grandes e transformações mais pesadas, e para este caso só traria mais configuração (role, job, tempo de inicialização) sem ganho. O CTAS já grava o Parquet no S3 e registra a tabela no catálogo em um passo só, e fica tudo em um único `consultas.sql` que dá para reproduzir.
+**CTAS no Athena em vez de Glue Job.** O dado é muito pequeno (380 linhas) e as transformações são simples: converter tipos, renomear colunas, filtrar e juntar mandante com visitante. Tudo isso é SQL. Não usei um Glue Job (Spark) porque ele é pensado para volumes grandes e transformações mais pesadas, e para este caso só traria mais configurações (role, job, tempo de inicialização) sem ganho. Como pesquisei, O CTAS já grava o Parquet no S3 e registra a tabela no catálogo em um passo só, e fica tudo em um único `consultas.sql` que dá para reproduzir.
 
 **Parquet nas camadas Clean e Curated.** É um formato colunar e comprimido. Como as perguntas usam poucas colunas, o Athena lê só o que precisa, e isso reduz bytes lidos (e custo). O CSV é texto em linhas e obriga a ler tudo.
 
@@ -38,7 +39,7 @@ A transformação de Raw para Clean e de Clean para Curated foi feita com **CTAS
 
 **Raw tudo como string.** A camada Raw guarda o dado como chegou. Os tipos são responsabilidade da Clean. Assim, se um valor vier estranho, a Raw não quebra e a correção fica concentrada em um lugar.
 
-**Placar do intervalo descartado.** 16 jogos do arquivo não têm placar do intervalo (`ht`). Nenhuma das 8 perguntas usa esse dado, então a Clean não o carrega. No Raw ele continua preservado, com `ht1`/`ht2` vazios nesses jogos. Foi uma decisão de projeto consciente, para não carregar uma coluna incompleta que ninguém usa.
+**Placar do intervalo descartado.** 16 jogos do arquivo não têm placar do intervalo (`ht`). Nenhuma das 8 perguntas usa esse dado, então a Clean não o carrega. No Raw ele continua preservado, com `ht1`/`ht2` vazios nesses jogos. Fiz essa escolha para não carregar uma coluna incompleta que ninguém usa.
 
 **Curated na ótica do clube.** Um jogo do Wolverhampton aparece ora como mandante, ora como visitante. Para as perguntas ficarem simples, a Curated tem uma linha por jogo com `gols_pro` e `gols_contra`, já do ponto de vista do clube, e com a coluna `pontos` calculada (3, 1 ou 0). Isso foi feito com um `UNION ALL` de dois `SELECT`, invertendo os gols no caso de visitante.
 
@@ -59,7 +60,7 @@ O Parquet particionado leu cerca de **369 vezes menos** dado que o CSV (27321 / 
 2. **Partition pruning.** Na Parquet, o filtro `year = 2024 AND month = 12` aponta direto para a pasta `year=2024/month=12/`, e o Athena nem abre as pastas dos outros 9 meses. No CSV não existe partição, e o filtro por data (`LIKE '2024-12-%'`) só é aplicado depois de ler todas as linhas.
 3. **Dado já preparado e comprimido.** Na Curated, os pontos já estão calculados e o Parquet é comprimido (Snappy). No CSV, a consulta precisa calcular os pontos linha a linha a partir do placar em texto.
 
-Observação: como o dado aqui é minúsculo (alguns KB), a diferença em bytes é pequena em termos absolutos. O ganho de verdade aparece com volumes grandes, em que a redução proporcional vira economia real de custo e de tempo. O Athena também tem uma cobrança mínima por consulta, então neste volume o custo em dinheiro é praticamente o mesmo.
+Observação: como o dado aqui é minúsculo (alguns KB), a diferença em bytes é pequena em termos absolutos. O ganho de verdade aparece com volumes grandes, em que a redução proporcional vira economia real de custo e de tempo. 
 
 **IDs das consultas no Athena:**
 - CSV: `69534fb1-3640-4d62-b756-52a82513db0d` (27321 bytes)
@@ -68,12 +69,10 @@ Observação: como o dado aqui é minúsculo (alguns KB), a diferença em bytes 
 
 ## Limpeza
 
-<!-- PREENCHER DEPOIS de apagar os recursos na AWS. -->
-
 Recursos apagados ao final:
 
-- **Buckets S3:** `trabalhofinal-rafaelbfigueiroa` (esvaziado e apagado) — _confirmar_
-- **Tabelas do Glue/Athena:** `jogos_raw`, `jogos_clean`, `jogos_curated` — _confirmar_
-- **Database:** `gdbd_trabalho` — _confirmar_
+- **Buckets S3:** `trabalhofinal-rafaelbfigueiroa` (esvaziado e apagado) 
+- **Tabelas do Glue/Athena:** `jogos_raw`, `jogos_clean`, `jogos_curated` 
+- **Database:** `gdbd_trabalho`
 - **Jobs / Crawlers do Glue:** nenhum foi criado (as transformações foram feitas com CTAS no Athena)
-- **Resultados do Athena:** a pasta `athena-results/` foi apagada junto com o bucket — _confirmar_
+- **Resultados do Athena:** a pasta `athena-results/` foi apagada junto com o bucket 
